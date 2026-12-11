@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Big energy, brilliant performers and unforgettable nights. Find a live show or plan your private celebration with Magic Men Australia."
+    />
+    <meta name="theme-color" content="#11100f" />
+    <title>Magic Men Australia — Make it a night to remember</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="data.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="announcement" id="announcement">
+      <span class="announcement__spark">✦</span>
+      <span id="announcement-text">The 2026 Australia tour is here — find your city</span>
+      <a href="#tour" aria-label="Explore upcoming tour dates">Explore dates <span>↗</span></a>
+    </div>
+    <header class="site-header">
+      <a class="wordmark" href="#" aria-label="Magic Men Australia home">
+        <span class="wordmark__icon">M</span>
+        <span class="wordmark__text"><strong id="brand-name">MAGIC MEN</strong><small>AUSTRALIA</small></span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="#experience">The experience</a>
+        <a href="#performers">Meet the men</a>
+        <a href="#packages">Packages</a>
+        <a href="#tour">Tour dates</a>
+      </nav>
+      <a class="button button--small button--light header-cta" href="#book">Plan your night <span>↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__image" id="hero-image"></div>
+        <div class="hero__shade"></div>
+        <div class="hero__content">
+          <p class="eyebrow"><span class="eyebrow__line"></span><span id="hero-eyebrow">Australia’s most talked-about live experience</span></p>
+          <h1 id="hero-title">Make it a night<br /><em>to remember.</em></h1>
+          <p class="hero__intro" id="hero-intro">Big energy, brilliant performers and a room full of your favourite people. We bring the celebration; you bring the crew.</p>
+          <div class="hero__actions">
+            <a class="button button--red" href="#packages">Find your experience <span>↗</span></a>
+            <a class="text-link" href="#tour"><span class="play-icon">▶</span> See the live show</a>
+          </div>
+          <div class="hero__proof">
+            <div class="avatar-stack" aria-hidden="true"><span>J</span><span>M</span><span>L</span><span>+</span></div>
+            <p><strong>Good times, guaranteed.</strong><br />Thousands of nights celebrated</p>
+          </div>
+        </div>
+        <div class="hero__vertical">AUSTRALIA · EST. 2005</div>
+        <a class="hero__scroll" href="#experience"><span></span> Scroll to explore</a>
+        <div class="hero__counter"><strong>01</strong><span> / 04</span></div>
+      </section>
+
+      <section class="intro section-wrap" id="experience">
+        <div class="intro__left">
+          <p class="section-kicker">Not just a show. <span>A whole feeling.</span></p>
+          <h2>Make room for<br /><em>a little magic.</em></h2>
+        </div>
+        <div class="intro__right">
+          <p>From the first beat to the last encore, every detail is built around one thing: getting your favourite people together for a night that feels completely yours.</p>
+          <a class="text-link text-link--dark" href="#packages">Discover the experience <span>↗</span></a>
+        </div>
+      </section>
+
+      <section class="performers-section" id="performers">
+        <div class="section-wrap">
+          <div class="section-heading">
+            <div><p class="section-kicker">Meet the crew</p><h2>Made for the <em>spotlight.</em></h2></div>
+            <a class="text-link" href="#book">Meet your perfect match <span>↗</span></a>
+          </div>
+          <div class="performer-grid" id="performer-grid"></div>
+          <div class="performer-note"><span class="note-star">✳</span> A few familiar faces. A whole lot more magic on stage.</div>
+        </div>
+      </section>
+
+      <section class="packages-section" id="packages">
+        <div class="section-wrap">
+          <div class="section-heading section-heading--center">
+            <p class="section-kicker">Pick your kind of night</p>
+            <h2>Every occasion deserves<br /><em>a little extra.</em></h2>
+            <p class="section-subtitle">A front-row show, a private visit or a celebration that’s all your own. Let’s make it happen.</p>
+          </div>
+          <div class="package-grid" id="package-grid"></div>
+        </div>
+      </section>
+
+      <section class="tour-section" id="tour">
+        <div class="section-wrap tour-layout">
+          <div class="tour-copy">
+            <p class="section-kicker">The 2027 tour</p>
+            <h2>Coming to a city<br /><em>near you.</em></h2>
+            <p>One stage. All the energy. Catch the live show as we bring the party to venues across Australia.</p>
+            <a class="button button--red" href="#book">Get on the list <span>↗</span></a>
+            <div class="tour-stamp"><span>MM</span><small>LIVE<br />TOUR</small></div>
+          </div>
+          <div class="tour-list" id="tour-list"></div>
+        </div>
+      </section>
+
+      <section class="quote-section">
+        <div class="section-wrap">
+          <div class="section-heading">
+            <div><p class="section-kicker">The group chat agrees</p><h2>Good nights.<br /><em>Great stories.</em></h2></div>
+            <div class="rating-summary"><strong>★★★★★</strong><span>Rated 4.9/5 by our guests</span></div>
+          </div>
+          <div class="testimonial-grid" id="testimonial-grid"></div>
+        </div>
+      </section>
+
+      <section class="booking-section" id="book">
+        <div class="booking-image"></div>
+        <div class="booking-overlay"></div>
+        <div class="section-wrap booking-layout">
+          <div class="booking-copy">
+            <p class="section-kicker">Your night starts here</p>
+            <h2>Tell us what<br /><em>you’re celebrating.</em></h2>
+            <p>Share a few details and our events team will help you find the right experience for your crew.</p>
+            <a class="booking-contact" id="booking-email-link" href="mailto:hello@magicmen.com.au">Prefer email? <span id="booking-email">hello@magicmen.com.au</span> ↗</a>
+          </div>
+          <form class="booking-form" id="booking-form">
+            <div class="form-row">
+              <label>Your name<input name="name" autocomplete="name" placeholder="How should we address you?" required /></label>
+              <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+            </div>
+            <div class="form-row">
+              <label>What are you planning?
+                <select name="occasion" required>
+                  <option value="">Choose an occasion</option>
+                  <option>Hens party</option><option>Birthday</option><option>Girls’ night</option><option>Live show</option><option>Other celebration</option>
+                </select>
+              </label>
+              <label>City<input name="city" autocomplete="address-level2" placeholder="e.g. Melbourne" required /></label>
+            </div>
+            <label>Anything else we should know?<textarea name="message" rows="3" placeholder="Date, group size, or the vibe you’re after…"></textarea></label>
+            <button class="button button--red" type="submit">Start planning <span>↗</span></button>
+            <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+            <small>We’ll only use your details to help plan your event.</small>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-wrap footer-main">
+        <a class="wordmark wordmark--footer" href="#"><span class="wordmark__icon">M</span><span class="wordmark__text"><strong id="footer-brand">MAGIC MEN</strong><small>AUSTRALIA</small></span></a>
+        <p>Good people. Great nights.<br />A little magic wherever you are.</p>
+        <div class="footer-links"><a href="#experience">The experience</a><a href="#performers">Meet the men</a><a href="#packages">Packages</a><a href="#tour">Tour dates</a></div>
+        <a class="button button--outline" href="#book">Let’s make a night of it <span>↗</span></a>
+      </div>
+      <div class="section-wrap footer-bottom"><span>© <span id="current-year"></span> Magic Men Australia</span><span>Made for nights worth remembering.</span><a id="footer-phone" href="tel:+61391234567">Call +61 3 9123 4567</a></div>
+    </footer>
+  </body>
+</html>
