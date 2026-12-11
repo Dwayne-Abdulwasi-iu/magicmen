@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#11100f" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin sign in — Magic Men Australia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/login.css" />
+    <script src="/login.js" defer></script>
+  </head>
+  <body>
+    <main class="login-shell">
+      <a class="brand" href="/">
+        <span class="brand__mark">M</span>
+        <span><strong>MAGIC MEN</strong><small>AUSTRALIA</small></span>
+      </a>
+      <section class="login-card" aria-labelledby="login-title">
+        <p class="eyebrow">SITE MANAGEMENT</p>
+        <h1 id="login-title">Welcome <em>back.</em></h1>
+        <p class="intro">Sign in to open the Magic Men control room.</p>
+        <p class="error-message" id="login-error" role="alert" hidden>Those sign-in details weren’t recognised. Please try again.</p>
+        <form action="/admin/login" method="post">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" required autofocus />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button type="submit">Sign in <span>↗</span></button>
+        </form>
+        <a class="back-link" href="/">← Back to the website</a>
+      </section>
+      <p class="footer-note">Private access · Magic Men Australia</p>
+    </main>
+  </body>
+</html>

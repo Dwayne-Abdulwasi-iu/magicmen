@@ -36,7 +36,7 @@
           <button class="nav-item" data-view="settings"><span>⚙</span> Settings & backup</button>
         </nav>
         <div class="sidebar-bottom">
-          <div class="admin-user"><span class="admin-user__avatar">MM</span><span><strong>Site manager</strong><small>Local preview mode</small></span><span class="online-dot"></span></div>
+          <div class="admin-user"><span class="admin-user__avatar">MM</span><span><strong>Site manager</strong><small>Server-authenticated</small></span><span class="online-dot"></span></div>
           <a class="view-site-link" href="index.html" target="_blank" rel="noreferrer">↗ <span>View public site</span></a>
         </div>
       </aside>
@@ -45,9 +45,9 @@
         <header class="admin-topbar">
           <button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle navigation">☰</button>
           <div class="breadcrumb">Magic Men <span>/</span> <strong id="breadcrumb-current">Overview</strong></div>
-          <div class="topbar-actions"><span class="saved-state"><i></i> Changes save in this browser</span><a href="index.html" target="_blank" rel="noreferrer" class="view-site-button">View site ↗</a></div>
+          <div class="topbar-actions"><span class="saved-state"><i></i> Authenticated · MongoDB connected</span><a href="index.html" target="_blank" rel="noreferrer" class="view-site-button">View site ↗</a><form action="/admin/logout" method="post"><button class="view-site-button logout-button" type="submit">Sign out</button></form></div>
         </header>
-        <div class="local-notice"><strong>Local preview mode</strong><span>Content and enquiries are stored in this browser only. This admin page has no login or shared database; connect a backend before publishing it for a team.</span></div>
+        <div class="local-notice"><strong>Authenticated admin</strong><span>Site content and booking enquiries are stored in the shared MongoDB database and served to visitors.</span></div>
         <section class="admin-content" id="admin-content"></section>
       </main>
     </div>

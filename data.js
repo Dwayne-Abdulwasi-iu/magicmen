@@ -1,6 +1,4 @@
-(function () {
-  const STORAGE_KEY = "magicmen-site-data-v1";
-
+const MagicMenDefaults = (() => {
   const defaults = {
     settings: {
       brand: "MAGIC MEN",
@@ -134,37 +132,83 @@
     return JSON.parse(JSON.stringify(value));
   }
 
-  function get() {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (!saved) return clone(defaults);
-      const parsed = JSON.parse(saved);
-      return {
-        ...clone(defaults),
-        ...parsed,
-        settings: { ...defaults.settings, ...(parsed.settings || {}) },
-      };
-    } catch (error) {
-      console.error("Could not read saved site content.", error);
-      return clone(defaults);
+  return clone(defaults);
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { defaults: MagicMenDefaults };
+}
+
+if (typeof window !== "undefined") {
+  let adminData = null;
+
+  async function request(url, options = {}) {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      ...options,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || `Request failed (${response.status}).`);
     }
-  }
-
-  function save(data) {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    window.dispatchEvent(new CustomEvent("magicmen:data-updated"));
-  }
-
-  function reset() {
-    window.localStorage.removeItem(STORAGE_KEY);
-    window.dispatchEvent(new CustomEvent("magicmen:data-updated"));
-    return clone(defaults);
+    return result;
   }
 
   window.MagicMenData = {
-    get,
-    save,
-    reset,
-    defaults: clone(defaults),
+    defaults: MagicMenDefaults,
+    get: () => {
+      if (!adminData) throw new Error("Admin data has not been loaded.");
+      return JSON.parse(JSON.stringify(adminData));
+    },
+    getPublic: () => request("/api/site"),
+    async getAdmin() {
+      adminData = await request("/api/admin/data");
+      return JSON.parse(JSON.stringify(adminData));
+    },
+    async save(data) {
+      adminData = await request("/api/admin/data", {
+        method: "PUT",
+        body: JSON.stringify({
+          settings: data.settings,
+          performers: data.performers,
+          packages: data.packages,
+          events: data.events,
+          testimonials: data.testimonials,
+        }),
+      });
+      return JSON.parse(JSON.stringify(adminData));
+    },
+    async submitBooking(booking) {
+      return request("/api/bookings", { method: "POST", body: JSON.stringify(booking) });
+    },
+    async updateBookingStatus(id, status) {
+      const booking = await request(`/api/admin/bookings/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      if (adminData) {
+        adminData.bookings = adminData.bookings.map((item) => item.id === id ? booking : item);
+      }
+      return booking;
+    },
+    async deleteBooking(id) {
+      await request(`/api/admin/bookings/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (adminData) adminData.bookings = adminData.bookings.filter((item) => item.id !== id);
+    },
+    async reset() {
+      adminData = await request("/api/admin/reset", { method: "POST", body: "{}" });
+      return JSON.parse(JSON.stringify(adminData));
+    },
+    async restore(data) {
+      adminData = await request("/api/admin/restore", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+      return JSON.parse(JSON.stringify(adminData));
+    },
   };
-})();
+}

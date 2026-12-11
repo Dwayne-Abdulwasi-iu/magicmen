@@ -48,7 +48,7 @@
   let currentView = "overview";
   let toastTimer;
 
-  function notify(message) {
+  function notify(message, isError = false) {
     let toast = document.querySelector(".toast");
     if (!toast) {
       toast = document.createElement("div");
@@ -56,9 +56,15 @@
       document.body.append(toast);
     }
     toast.textContent = message;
+    toast.classList.toggle("toast--error", isError);
     toast.hidden = false;
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => { toast.hidden = true; }, 2500);
+  }
+
+  function reportError(error, action) {
+    console.error(`Could not ${action}.`, error);
+    notify(`Could not ${action}. Please try again.`, true);
   }
 
   function updateCounts(data) {
@@ -134,7 +140,7 @@
         <form class="editor-card" id="entity-form" data-entity="${view}">
           <input type="hidden" name="id" value="${safe(selected?.id || "")}" />
           <h2>${selected ? "Edit item" : `Add ${view === "events" ? "tour date" : view === "testimonials" ? "testimonial" : view === "packages" ? "package" : "performer"}`}</h2>
-          <p>Changes are saved to this browser and reflected on the public homepage.</p>
+          <p>Changes are saved to MongoDB and reflected on the public homepage.</p>
           <div class="form-grid">${formFields}</div>
           <div class="button-row"><button class="primary-button" type="submit">${selected ? "Save changes" : "Add to site"}</button>${selected ? '<button class="secondary-button" type="button" data-cancel-edit>Cancel</button>' : ""}</div>
         </form>
@@ -172,16 +178,16 @@
         ${bookings.length ? bookings.map((booking) => `<tr><td><strong>${safe(booking.name)}</strong><br /><a class="muted" href="mailto:${safe(booking.email)}">${safe(booking.email)}</a></td><td>${safe(booking.occasion)}<br /><span class="muted">${safe(booking.city)}</span></td><td class="message-cell">${safe(booking.message || "—")}</td><td class="muted">${new Date(booking.createdAt).toLocaleDateString("en-AU")}</td><td><select class="status-select" data-status="${safe(booking.id)}"><option ${booking.status === "New" ? "selected" : ""}>New</option><option ${booking.status === "Contacted" ? "selected" : ""}>Contacted</option><option ${booking.status === "Booked" ? "selected" : ""}>Booked</option></select></td><td><button class="small-button" data-delete-booking="${safe(booking.id)}">Delete</button></td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-panel">Your inbox is clear. Enquiries submitted through the homepage form will be listed here.</div></td></tr>'}
         </tbody></table></div>
       </section>
-      <p class="field-hint" style="margin-top:12px">These sample enquiries are saved only in the browser where the public form was submitted.</p>`;
+      <p class="field-hint" style="margin-top:12px">Enquiries submitted on the public site are stored in the shared database.</p>`;
   }
 
   function renderSettings() {
     content.innerHTML = `
       ${pageHeading("SITE SETTINGS", "Settings & backup.", "Export your content, restore from a saved file, or return to the original sample content.")}
       <div class="settings-grid">
-        <section class="editor-card"><h2>Content backup</h2><p>Keep a copy of your performers, experiences, tour dates, reviews, site details and enquiries.</p><div class="button-row"><button class="primary-button" data-export>Download JSON backup</button><label class="secondary-button upload-button">Restore JSON backup<input id="import-file" type="file" accept="application/json,.json" hidden /></label></div><p class="field-hint" style="margin-top:13px">Restoring replaces the current content in this browser.</p></section>
-        <section class="editor-card"><h2>Reset site content</h2><p>Reset the website to its original sample content. This will remove locally saved edits and enquiries.</p><button class="danger-button" data-reset>Restore sample content</button></section>
-        <section class="side-note"><strong>Where your data lives</strong>This is a front-end preview. Site content uses browser local storage and is not shared with visitors on other devices. Add an authenticated backend and database before using it as a live multi-user admin system.</section>
+        <section class="editor-card"><h2>Content backup</h2><p>Keep a copy of your performers, experiences, tour dates, reviews, site details and enquiries.</p><div class="button-row"><button class="primary-button" data-export>Download JSON backup</button><label class="secondary-button upload-button">Restore JSON backup<input id="import-file" type="file" accept="application/json,.json" hidden /></label></div><p class="field-hint" style="margin-top:13px">Restoring replaces the current shared content and enquiries.</p></section>
+        <section class="editor-card"><h2>Reset site content</h2><p>Reset the website to its original sample content. This will remove saved edits and enquiries from the database.</p><button class="danger-button" data-reset>Restore sample content</button></section>
+        <section class="side-note"><strong>Where your data lives</strong>Site content and booking enquiries are stored in the shared MongoDB database. Keep your database credentials private and configure Render with a persistent MongoDB connection string.</section>
         <section class="side-note"><strong>Public homepage</strong><a href="index.html" target="_blank" rel="noreferrer">Open the public website in a new tab ↗</a></section>
       </div>`;
   }
@@ -203,7 +209,7 @@
     if (item) render(item.dataset.view);
   });
 
-  content.addEventListener("click", (event) => {
+  content.addEventListener("click", async (event) => {
     const target = event.target.closest("button");
     if (!target) return;
     if (target.dataset.go) return render(target.dataset.go);
@@ -212,11 +218,27 @@
     if (target.dataset.edit) return render(target.dataset.entity, target.dataset.edit);
     if (target.dataset.delete) {
       if (!window.confirm("Delete this item from the public site?")) return;
-      const data = getData();
-      data[target.dataset.entity] = data[target.dataset.entity].filter((item) => item.id !== target.dataset.delete);
-      window.MagicMenData.save(data);
-      render(currentView);
-      return notify("Item removed from the site.");
+      try {
+        const data = getData();
+        data[target.dataset.entity] = data[target.dataset.entity].filter((item) => item.id !== target.dataset.delete);
+        await window.MagicMenData.save(data);
+        render(currentView);
+        notify("Item removed from the site.");
+      } catch (error) {
+        reportError(error, "remove this item");
+      }
+      return;
+    }
+    if (target.dataset.deleteBooking) {
+      if (!window.confirm("Delete this enquiry?")) return;
+      try {
+        await window.MagicMenData.deleteBooking(target.dataset.deleteBooking);
+        render("bookings");
+        notify("Enquiry deleted.");
+      } catch (error) {
+        reportError(error, "delete the enquiry");
+      }
+      return;
     }
     if (target.hasAttribute("data-export")) {
       const blob = new Blob([JSON.stringify(getData(), null, 2)], { type: "application/json" });
@@ -229,21 +251,31 @@
     }
     if (target.hasAttribute("data-reset")) {
       if (!window.confirm("Reset all content and remove saved enquiries? This cannot be undone without a backup.")) return;
-      window.MagicMenData.reset();
-      render("settings");
-      return notify("Sample content restored.");
+      try {
+        await window.MagicMenData.reset();
+        render("settings");
+        notify("Sample content restored.");
+      } catch (error) {
+        reportError(error, "restore sample content");
+      }
+      return;
     }
   });
 
-  content.addEventListener("submit", (event) => {
+  content.addEventListener("submit", async (event) => {
     const form = event.target;
     if (form.getAttribute("id") === "homepage-form") {
       event.preventDefault();
       const data = getData();
       new FormData(form).forEach((value, key) => { data.settings[key] = String(value).trim(); });
-      window.MagicMenData.save(data);
-      render("homepage");
-      return notify("Homepage content saved.");
+      try {
+        await window.MagicMenData.save(data);
+        render("homepage");
+        notify("Homepage content saved.");
+      } catch (error) {
+        reportError(error, "save homepage content");
+      }
+      return;
     }
     if (form.getAttribute("id") !== "entity-form") return;
     event.preventDefault();
@@ -259,33 +291,37 @@
     const existing = data[entity].findIndex((item) => item.id === id);
     if (existing < 0) data[entity].push({ id, ...values });
     else data[entity][existing] = { ...data[entity][existing], ...values, id };
-    window.MagicMenData.save(data);
-    render(entity);
-    notify(existing < 0 ? "Added to the public site." : "Changes saved.");
+    try {
+      await window.MagicMenData.save(data);
+      render(entity);
+      notify(existing < 0 ? "Added to the public site." : "Changes saved.");
+    } catch (error) {
+      reportError(error, "save site content");
+    }
   });
 
-  content.addEventListener("change", (event) => {
+  content.addEventListener("change", async (event) => {
     if (event.target.matches("[data-status]")) {
-      const data = getData();
-      const booking = data.bookings.find((item) => item.id === event.target.dataset.status);
-      if (!booking) return;
-      booking.status = event.target.value;
-      window.MagicMenData.save(data);
-      updateCounts(data);
-      notify("Enquiry status updated.");
+      try {
+        await window.MagicMenData.updateBookingStatus(event.target.dataset.status, event.target.value);
+        updateCounts(getData());
+        notify("Enquiry status updated.");
+      } catch (error) {
+        reportError(error, "update enquiry status");
+      }
     }
     if (event.target.id === "import-file" && event.target.files[0]) {
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const imported = JSON.parse(reader.result);
           const arrays = ["performers", "packages", "events", "testimonials", "bookings"];
           if (!imported.settings || arrays.some((key) => !Array.isArray(imported[key]))) throw new Error("The backup is missing required content sections.");
-          window.MagicMenData.save(imported);
+          await window.MagicMenData.restore(imported);
           render("settings");
           notify("Backup restored.");
         } catch (error) {
-          window.alert(`Could not restore backup: ${error.message}`);
+          reportError(error, "restore the backup");
         }
       };
       reader.onerror = () => window.alert("Could not read the selected backup file.");
@@ -302,5 +338,11 @@
         !sidebar.contains(event.target) && !event.target.closest("#sidebar-toggle")) sidebar.classList.remove("is-open");
   });
 
-  render("overview");
+  content.innerHTML = '<div class="empty-panel">Loading admin content…</div>';
+  window.MagicMenData.getAdmin()
+    .then(() => render("overview"))
+    .catch((error) => {
+      console.error("Could not load admin content.", error);
+      content.innerHTML = '<div class="side-note"><strong>Could not load admin content</strong>Refresh the page. If your session expired, <a href="/admin/login">sign in again</a>.</div>';
+    });
 })();

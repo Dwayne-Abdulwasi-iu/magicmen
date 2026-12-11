@@ -1,5 +1,5 @@
 (function () {
-  const data = window.MagicMenData.get();
+  let data;
   const $ = (selector) => document.querySelector(selector);
   const safe = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -88,12 +88,6 @@
     `).join("");
   }
 
-  renderSettings();
-  renderPerformers();
-  renderPackages();
-  renderEvents();
-  renderTestimonials();
-
   const nav = $("#main-nav");
   const menuToggle = $("#menu-toggle");
   menuToggle.addEventListener("click", () => {
@@ -108,24 +102,44 @@
     }
   });
 
-  $("#booking-form").addEventListener("submit", (event) => {
+  $("#booking-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
     const formData = new FormData(form);
-    const latest = window.MagicMenData.get();
-    latest.bookings.unshift({
-      id: `booking-${Date.now()}`,
-      name: formData.get("name").trim(),
-      email: formData.get("email").trim(),
-      occasion: formData.get("occasion"),
-      city: formData.get("city").trim(),
-      message: formData.get("message").trim(),
-      status: "New",
-      createdAt: new Date().toISOString(),
-    });
-    window.MagicMenData.save(latest);
-    $("#form-feedback").textContent = "Thanks! Your enquiry is saved — our team will be in touch shortly.";
-    form.reset();
+    const feedback = $("#form-feedback");
+    feedback.textContent = "Sending your enquiry…";
+    try {
+      await window.MagicMenData.submitBooking({
+        name: formData.get("name").trim(),
+        email: formData.get("email").trim(),
+        occasion: formData.get("occasion"),
+        city: formData.get("city").trim(),
+        message: formData.get("message").trim(),
+      });
+      feedback.textContent = "Thanks! Your enquiry has been sent — our team will be in touch shortly.";
+      form.reset();
+    } catch (error) {
+      console.error("Could not submit booking enquiry.", error);
+      feedback.textContent = "We couldn’t send your enquiry just now. Please try again or email us directly.";
+    }
   });
+
+  async function initialize() {
+    try {
+      data = await window.MagicMenData.getPublic();
+      renderSettings();
+      renderPerformers();
+      renderPackages();
+      renderEvents();
+      renderTestimonials();
+    } catch (error) {
+      console.error("Could not load public site content.", error);
+      const notice = document.querySelector("#site-error");
+      notice.hidden = false;
+      notice.textContent = "We’re having trouble loading the site right now. Please refresh in a moment or contact our team.";
+    }
+  }
+
+  initialize();
 })();
